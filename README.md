@@ -1,2 +1,2 @@
 # Examination_Management_portal
-A web app for exam management
+A full stack web app for exam management 
