@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import CheckConstraint
 
 db = SQLAlchemy()
 
@@ -57,6 +58,20 @@ class ExaminationSlot(db.Model):
     
     examination = db.relationship('Examination', back_populates="slots")
     bookings = db.relationship('ExaminationBooking', backref='examination_slot', cascade="all, delete-orphan")
-    table_args__ = (
+    __table_args__ = (
         db.CheckConstraint('start_time < end_time', name='check_start_end_time'),
+    )
+
+class Booking(db.Model):
+    __tablename__ = 'bookings'
+    id = db.Column(db.String(20), primary_key=True)
+    student_id = db.Column(db.String(20), db.ForeignKey('users.id'), nullable=False)
+    examination_slot_id = db.Column(db.String(20), db.ForeignKey('examination_slots.id'), nullable=False)
+    
+    student = db.relationship('User')
+    examination_slot = db.relationship('ExaminationSlot', backref='bookings')
+    
+    __table_args__ = (
+        db.UniqueConstraint('student_id', 'examination_slot_id', name='unique_student_booking'),
+        CheckConstraint('status IN ("confirmed", "cancelled", "completed")', name='check_booking_status')
     )
