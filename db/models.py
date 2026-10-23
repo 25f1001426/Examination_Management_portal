@@ -47,4 +47,16 @@ class ExaminationRubric(db.Model):
     
     
     
+class ExaminationSlot(db.Model):
+    __tablename__ = 'examination_slots'
+    id = db.Column(db.String(20), primary_key=True)
+    date = db.Column(db.Date, nullable=False)
+    start_time = db.Column(db.DateTime, nullable=False)
+    end_time = db.Column(db.DateTime, nullable=False)
+    examination_id = db.Column(db.String(20), db.ForeignKey('examinations.id'), nullable=False)
     
+    examination = db.relationship('Examination', back_populates="slots")
+    bookings = db.relationship('ExaminationBooking', backref='examination_slot', cascade="all, delete-orphan")
+    table_args__ = (
+        db.CheckConstraint('start_time < end_time', name='check_start_end_time'),
+    )
