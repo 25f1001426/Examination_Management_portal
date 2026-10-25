@@ -13,8 +13,7 @@ class User(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    examiner_profile = db.relationship('ExaminerProfile', back_populates='user',
-                                       uselist=False, cascade='all, delete-orphan')
+    examiner_profile = db.relationship('ExaminerProfile', back_populates='user',uselist=False, cascade='all, delete-orphan')
     bookings = db.relationship('Booking', back_populates='student')
     slots = db.relationship('ExaminationSlot', back_populates='examiner')
 
