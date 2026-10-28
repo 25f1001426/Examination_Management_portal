@@ -1,3 +1,14 @@
+# Course
+# A course under which one or more examinations are conducted.
+
+# Attributes:
+
+# Course ID
+# Course Code
+# Course Name
+# Description
+# Status
+# Extra fields etc.
 from ..extensions import db
 exam_examiners = db.Table(
     'exam_examiners',
