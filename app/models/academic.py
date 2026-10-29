@@ -9,6 +9,25 @@
 # Description
 # Status
 # Extra fields etc.
+
+# Examination
+# An examination created by the Admin for a particular course.
+
+# Attributes:
+
+# Exam ID
+# Course ID
+# Examination Name
+# Examination Type (Viva / Practical / Project Demo / Assessment)
+# Duration
+# Maximum Marks
+# Slot Creation Start Date
+# Slot Creation End Date
+# Slot Booking Start Date
+# Slot Booking End Date
+# Status (Draft / Slot Creation / Booking Open / Closed / Completed)
+# Extra fields etc.
+
 from ..extensions import db
 exam_examiners = db.Table(
     'exam_examiners',
