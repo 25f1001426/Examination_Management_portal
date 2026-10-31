@@ -14,8 +14,7 @@ class Evaluation(db.Model):
 
     booking = db.relationship('Booking', back_populates='evaluation')
     evaluator = db.relationship('User')
-    scores = db.relationship('RubricScore', back_populates='evaluation',
-                             cascade='all, delete-orphan')
+    scores = db.relationship('RubricScore', back_populates='evaluation',cascade='all, delete-orphan')
 
 
 class RubricScore(db.Model):
