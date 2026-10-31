@@ -32,7 +32,17 @@ class User(UserMixin, db.Model):
         p = self.examiner_profile
         return self.role == 'examiner' and bool(p and p.is_approved and p.is_active)
 
+# Examiner Profile
+# Details of a registered examiner.
 
+# Attributes:
+
+# Examiner ID
+# Name
+# Contact Details
+# Department
+# Status
+# Extra fields etc.
 class ExaminerProfile(db.Model):
     __tablename__ = 'examiner_profiles'
     id = db.Column(db.Integer, primary_key=True)
@@ -40,10 +50,14 @@ class ExaminerProfile(db.Model):
     department = db.Column(db.String(100))
     phone = db.Column(db.String(20))
     bio = db.Column(db.Text)
-    is_approved = db.Column(db.Boolean, nullable=False, default=False)
-    is_active = db.Column(db.Boolean, nullable=False, default=True)
+    status = db.Column(db.String(20), nullable=False, default='pending')  # pending / approved / deactivated
+    # is_approved = db.Column(db.Boolean, nullable=False, default=False)
+    # is_active = db.Column(db.Boolean, nullable=False, default=True)
 
     user = db.relationship('User', back_populates='examiner_profile')
+    check_constraints = (
+        db.CheckConstraint("status IN ('pending','approved','deactivated')", name='ck_examiner_status'),
+    )
 
 
 @login_manager.user_loader
