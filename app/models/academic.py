@@ -77,6 +77,17 @@ class Examination(db.Model):
         db.CheckConstraint('duration_minutes > 0', name='ck_exam_duration'),
     )
 
+# Defines the evaluation criteria for an examination.
+
+# Attributes:
+
+# Rubric ID
+# Examination ID
+# Criterion Name
+# Maximum Marks
+# Weightage
+# Description
+# Extra fields etc.
 
 class ExaminationRubric(db.Model):
     __tablename__ = 'examination_rubrics'
@@ -84,7 +95,8 @@ class ExaminationRubric(db.Model):
     examination_id = db.Column(db.Integer, db.ForeignKey('examinations.id'), nullable=False)
     criterion = db.Column(db.String(100), nullable=False)
     description = db.Column(db.Text)
-    max_marks = db.Column(db.Integer, nullable=False)
+    weightage = db.Column(db.Integer,nullable=False)
+    max_marks = db.Column(  db.Integer, nullable=False)
 
     examination = db.relationship('Examination', back_populates='rubrics')
 
