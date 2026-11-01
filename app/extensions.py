@@ -8,3 +8,4 @@ migrate = Migrate()
 login_manager = LoginManager()
 login_manager.login_view = 'auth.login'
 csrf = CSRFProtect()
+login_manager.login_message_category = 'warning'
