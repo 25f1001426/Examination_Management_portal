@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import field %}
-{% block title %}Student Registration{% endblock %}
+{% block title %}Examiner Registration{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-md-6">
     <div class="card shadow-sm"><div class="card-body p-4">
-      <h3 class="mb-4">Student Registration</h3>
+      <h3 class="mb-4">Examiner Registration</h3>
       <form method="post" novalidate>
         {{ form.hidden_tag() }}
         {{ field(form.name) }}
