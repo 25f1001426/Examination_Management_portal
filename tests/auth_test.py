@@ -1,6 +1,6 @@
 from app.extensions import db
 from app.models import User
-from .conf_test import make_user, login
+from .conftest import make_user, login
 
 
 def test_student_registration_and_login(client):
