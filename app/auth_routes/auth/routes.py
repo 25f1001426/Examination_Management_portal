@@ -47,6 +47,7 @@ def register_student():
     form = RegisterStudentForm()
     if form.validate_on_submit():
         user = User(name=form.name.data.strip(),email=form.email.data.lower().strip(),role='student')  
+        user.set_password(form.password.data)
         db.session.add(user)
         db.session.commit()
         flash('Registration successful. Please log in.', 'success')
