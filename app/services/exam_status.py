@@ -6,3 +6,11 @@ from .errors import ServiceError
 # start the booking
 # booking closes
 # booking is completed
+
+Transitions= {
+    'draft':('slot_creation'),
+    'slot_creation': ('booking_open', 'draft'),
+    'booking_open':  ('closed',),
+    'closed':        ('completed', 'booking_open'), 
+    'completed':     (),
+}
