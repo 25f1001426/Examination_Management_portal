@@ -35,3 +35,36 @@ def check_slot_creation(exam):
         raise ServiceError("Contradition in the total exam marks")
     if not exam.examiners:
         raise ServiceError("No examiner assinged")
+
+def change_status(exam, new_status, force_complete=False):
+    if new_status not in Transitions.get(exam.status, ()):
+        raise ServiceError(f'Cannot move from {exam.status} to {new_status}.')
+
+    if exam.status == 'draft' and new_status == 'slot_creation':
+        check_slot_creation(exam)
+
+    if new_status == 'booking_open' and not exam.slots:
+        raise ServiceError('Create at least one slot before opening booking.')
+
+    if new_status == 'completed' and not force_complete:
+        pending = Booking.query.filter_by(examination_id=exam.id, status='booked').count()
+        if pending:
+            raise ServiceError(f'{pending} booking(s) still have pending evaluation.')
+
+    exam.status = new_status
+    exam.slot_creation_open = new_status == 'slot_creation'
+    exam.booking_open = new_status == 'booking_open'
+    db.session.commit()
+    return exam
+
+
+def auto_close_expired(now=None):
+    expired = Examination.query.filter(
+        Examination.status == 'booking_open',
+        Examination.booking_end.isnot(None),
+        Examination.booking_end < now).all()
+    for exam in expired:
+        exam.status = 'closed'
+        exam.booking_open = False
+    db.session.commit()
+    return len(expired)
