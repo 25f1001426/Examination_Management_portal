@@ -19,11 +19,11 @@ def create_app(config_class=Config):
         app.register_blueprint(bp)
 
     @app.errorhandler(403)
-    def forbidden():
+    def forbidden(e):
         return render_template('errors/403.html'), 403
 
     @app.errorhandler(404)
-    def not_found():
+    def not_found(e):
         return render_template('errors/404.html'), 404
 
     return app
