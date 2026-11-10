@@ -23,3 +23,6 @@ def validate_timelines(c_start=None,c_end=None,b_start=None,b_end=None):
     if c_end and b_start and c_end > b_start:
         raise ServiceError('Slot creation must end before student booking starts.')
 
+def rubric_total(e):
+    return(sum(r.exam_marks for r in e.rubrics))
+
