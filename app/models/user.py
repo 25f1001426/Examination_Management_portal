@@ -51,8 +51,8 @@ class ExaminerProfile(db.Model):
     phone = db.Column(db.String(20))
     bio = db.Column(db.Text)
     status = db.Column(db.String(20), nullable=False, default='pending')  # pending / approved / deactivated
-    # is_approved = db.Column(db.Boolean, nullable=False, default=False)
-    # is_active = db.Column(db.Boolean, nullable=False, default=True)
+    is_approved = db.Column(db.Boolean, nullable=False, default=False)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
 
     user = db.relationship('User', back_populates='examiner_profile')
     check_constraints = (
