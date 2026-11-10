@@ -26,3 +26,12 @@ def validate_timelines(c_start=None,c_end=None,b_start=None,b_end=None):
 def rubric_total(e):
     return(sum(r.exam_marks for r in e.rubrics))
 
+def check_slot_creation(exam):
+    total = rubric_total(exam)
+    if not exam.rubrics:
+        raise ServiceError("No Rubrics,To acreate slot add exam rubrics")
+    
+    if(total != exam.total_marks):
+        raise ServiceError("Contradition in the total exam marks")
+    if not exam.examiners:
+        raise ServiceError("No examiner assinged")
