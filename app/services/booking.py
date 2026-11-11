@@ -62,3 +62,25 @@ def book_slot(user, slot_id,now):
     db.session.commit()
     return booking
 
+def reschedule_booking(booking_id, new_slot_id):
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
+        raise NotFound('Booking not found.')
+    if booking.status != 'booked':
+        raise ServiceError('Only active bookings can be rescheduled.')
+
+    new_slot = get_slot(new_slot_id)
+    old_slot = booking.slot
+    if new_slot.id == old_slot.id:
+        raise ServiceError('The booking is already in this slot.')
+    if new_slot.examination_id != booking.examination_id:
+        raise ServiceError('The new slot must belong to the same examination.')
+    if count_seat_taken(new_slot.id) >= new_slot.capacity:
+        raise ServiceError('The new slot is full.')
+
+    booking.slot = new_slot
+    db.session.flush()
+    sync_slot_status(old_slot)
+    sync_slot_status(new_slot)
+    db.session.commit()
+    return booking
