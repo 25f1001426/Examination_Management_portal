@@ -1,3 +1,4 @@
+from polars import datetime
 from sqlalchemy.exc import IntegrityError
 from ..extensions import db
 from ..models import Booking, ExaminationSlot
@@ -82,5 +83,23 @@ def reschedule_booking(booking_id, new_slot_id):
     db.session.flush()
     sync_slot_status(old_slot)
     sync_slot_status(new_slot)
+    db.session.commit()
+    return booking
+
+def cancel_booking(student, booking_id, now=None):
+    now = now or datetime.utcnow()
+    booking = db.session.get(Booking, booking_id)
+    if not booking or booking.student_id != student.id:
+        raise NotFound('Booking not found.')
+    if booking.status != 'booked':
+        raise ServiceError(f'A {booking.status} booking cannot be cancelled.')
+
+    exam = booking.examination
+    if exam.status != 'booking_open' or (exam.booking_end and now > exam.booking_end):
+        raise ServiceError('Cancellation is no longer allowed: the booking deadline has passed.')
+
+    booking.status = 'cancelled'
+    booking.cancelled_at = now
+    sync_slot_status(booking.slot)
     db.session.commit()
     return booking
