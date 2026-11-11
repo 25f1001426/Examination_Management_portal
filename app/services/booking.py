@@ -26,4 +26,28 @@ def open_booking(exam,now):
     if exam.booking_end and now >exam.booking_end:
         raise ServiceError('Booking deadline has passed')
 
+def book_slot(user, slot_id,now):
+    if(user.role != 'student'):
+        raise PermissionDenied("Only students can book exam slot")
+
+    slot = get_slot(slot_id)
+    exam = slot.examination
+    open_booking(exam,now)
+    
+    if(slot.start_time <= now):
+        raise ServiceError('This slot already started')
+    
+    flag = Booking.query.filter(Booking.student_id== user.id,Booking.examination_id == exam.id,Booking.status.in_(Occupying)).first()
+    
+    if flag:
+        raise ServiceError('Booking for this examination already exists')
+    
+    if slot.status != 'open' or count_seat_taken(slot.id) >= slot.capacity:
+        sync_slot_status(slot)
+        db.session.commit()
+        raise ServiceError('The slots are full')
+    
+    booking = Booking(student_id = user.id, slot_id= slot.id, examination_id=exam.id) 
+    db.session.add(booking)
+    
     
