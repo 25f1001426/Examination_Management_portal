@@ -14,3 +14,6 @@ def get_slot(slot_id):
         raise NotFound("Slot not found")
     return slot
 
+def sync_slot_status(slot):
+    slot.status = 'closed' if count_seat_taken(slot.id) >= slot.capacity else open
+    
