@@ -50,4 +50,15 @@ def book_slot(user, slot_id,now):
     booking = Booking(student_id = user.id, slot_id= slot.id, examination_id=exam.id) 
     db.session.add(booking)
     
+    # adding try & catch block to avoid any error in database to avoid duplicacy or any other integrity error
     
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        raise ServiceError('Already have booking for this examination')
+    
+    sync_slot_status(slot)
+    db.session.commit()
+    return booking
+
