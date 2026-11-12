@@ -1,4 +1,5 @@
 from ..extensions import db
+from polars import datetime
 from ..models import Examination, ExaminationSlot, User
 from .booking import count_seat_taken
 from .errors import ServiceError, NotFound, PermissionDenied
@@ -17,3 +18,28 @@ def check_overlap(examiner_id, start, end, slot_id=None):
         q = q.filter(ExaminationSlot.id != slot_id)
     if q.first():
         raise ServiceError("This slot overlaps with another slot for the same examiner.")
+
+def create_slot(examiner, exam_id, start, end, capacity, now):
+    now = now or datetime.utcnow()
+    if examiner.is_approved_examiner == False: # is_approved_examiner wala function check krna hoga
+        raise PermissionDenied("Examiner is not approved yet")
+    exam = db.session.get(Examination, exam_id)
+    if not exam:
+        raise NotFound("Examination not found")
+    if examiner not in exam.examiners:
+        raise PermissionDenied("Examiner is not assigned to this examination")
+    if exam.status != 'slot_creation':
+        raise ServiceError("Slot creation is not open for this examination")
+    if (exam.slot_creation_start and now < exam.slot_creation_start) or (exam.slot_creation_end and now > exam.slot_creation_end):
+        raise ServiceError("Slot creation is not currently open for this examination")
+    check_fields(start, end, capacity)
+    
+    if(start <= now):
+        raise ServiceError('A slot cannot be created in the past')
+    check_overlap(examiner.id, start, end)
+    
+    slot = ExaminationSlot(examination_id=exam.id, examiner_id = examiner.id,start_time = start, end_time = end, capacity=capacity)
+    db.session.add(slot)
+    db.session.commit()
+    
+    return slot
