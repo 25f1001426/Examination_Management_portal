@@ -11,11 +11,9 @@ def check_fields(start,end,capacity):
     if capacity <= 0 or capacity > max_capacity:
         raise ServiceError("Capacity must be greater than zero and less than or equal to the maximum capacity")
 
-def check_overlap(exam, start, end):
-    overlapping_slots = ExaminationSlot.query.filter(
-        ExaminationSlot.examination_id == exam.id,
-        ExaminationSlot.start_time < end,
-        ExaminationSlot.end_time > start
-    ).all()
-    if overlapping_slots:
-        raise ServiceError("The new slot overlaps with existing slots.")
+def check_overlap(examiner_id, start, end, slot_id=None):
+    q = ExaminationSlot.query.filter(ExaminationSlot.examiner_id == examiner_id,ExaminationSlot.start_time < end, ExaminationSlot.end_time > start)
+    if slot_id:
+        q = q.filter(ExaminationSlot.id != slot_id)
+    if q.first():
+        raise ServiceError("This slot overlaps with another slot for the same examiner.")
