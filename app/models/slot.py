@@ -39,13 +39,13 @@ class ExaminationSlot(db.Model):
         db.CheckConstraint("status IN ('Available','Full','Cancelled','Completed')", name='ck_slot_status'),
     )
 
-    # @property
-    # def booked_count(self):
-    #     return sum(1 for b in self.bookings if b.status == 'booked')
+    @property
+    def booked_count(self):
+        return sum(1 for b in self.bookings if b.status == 'booked')
 
-    # @property
-    # def seats_left(self):
-    #     return self.capacity - self.booked_count
+    @property
+    def seats_left(self):
+        return self.capacity - self.booked_count
 
 
 # Booking
