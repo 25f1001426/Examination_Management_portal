@@ -1,3 +1,5 @@
+from attr import define
+
 from ..extensions import db
 from polars import datetime
 from ..models import Examination, ExaminationSlot, User
@@ -52,4 +54,14 @@ def edit_slot(examiner, slot_id):
         raise PermissionDenied("You are not the owner of this slot")
     if slot.examination.status not in ('draft', 'slot_creation') or count_seat_taken(slot.id):
         raise ServiceError("Slot cannot be edited at this stage")
+    return slot
+
+def update_slot(examiner,slot_id,start,end,capacity):
+    slot = edit_slot(examiner,slot_id)
+    check_fields(start,end,capacity)
+    check_overlap(examiner.id, start, end, slot_id=slot.id)
+    slot.start_time = start
+    slot.end_time = end
+    slot.capacity = capacity
+    db.session.commit() 
     return slot
