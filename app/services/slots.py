@@ -65,3 +65,8 @@ def update_slot(examiner,slot_id,start,end,capacity):
     slot.capacity = capacity
     db.session.commit() 
     return slot
+
+def delete_slot(examiner, slot_id):
+    slot = edit_slot(examiner, slot_id)
+    db.session.delete(slot)
+    db.session.commit()
