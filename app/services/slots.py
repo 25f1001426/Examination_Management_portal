@@ -43,3 +43,13 @@ def create_slot(examiner, exam_id, start, end, capacity, now):
     db.session.commit()
     
     return slot
+
+def edit_slot(examiner, slot_id):
+    slot = db.session.get(ExaminationSlot, slot_id)
+    if not slot:
+        raise NotFound("Slot not found")
+    if slot.examiner_id != examiner.id:
+        raise PermissionDenied("You are not the owner of this slot")
+    if slot.examination.status not in ('draft', 'slot_creation') or count_seat_taken(slot.id):
+        raise ServiceError("Slot cannot be edited at this stage")
+    return slot
