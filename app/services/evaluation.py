@@ -24,7 +24,6 @@ def evaluate_booking(examiner, booking_id, scores, remarks=''):
     rubrics = {r.id: r for r in exam.rubrics}
     if not rubrics:
         raise ServiceError('This examination has no rubrics.')
-
     try:
         clean = {int(k): float(v) for k, v in scores.items()}
     except (TypeError, ValueError, AttributeError):
