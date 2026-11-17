@@ -3,6 +3,10 @@ from app import create_app
 from app.extensions import db
 from app.models import User, ExaminerProfile
 from config import TestConfig
+import itertools
+from datetime import datetime, timedelta
+from app.models import Course, Examination, ExaminationRubric, ExaminationSlot
+
 
 
 @pytest.fixture
@@ -33,10 +37,6 @@ def make_user(role, email, password='Pass@1234', approved=True):
 def login(client, email, password='Pass@1234'):
     return client.post('/login', data={'email': email, 'password': password},
                        follow_redirects=False)
-
-import itertools
-from datetime import datetime, timedelta
-from app.models import Course, Examination, ExaminationRubric, ExaminationSlot
 
 _n = itertools.count(1)
 
