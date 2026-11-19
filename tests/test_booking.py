@@ -101,7 +101,6 @@ def test_reschedule_to_other_exam_rejected(s):
 
 
 def test_database_blocks_duplicate_active_booking(s):
-    """Even if the service check is bypassed, the partial unique index holds."""
     for slot in (s.s1, s.s2):
         db.session.add(Booking(student_id=s.a.id, slot_id=slot.id, examination_id=s.exam.id))
     with pytest.raises(IntegrityError):
