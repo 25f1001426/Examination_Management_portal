@@ -21,7 +21,7 @@ def check_overlap(examiner_id, start, end, slot_id=None):
     if q.first():
         raise ServiceError("This slot overlaps with another slot for the same examiner.")
 
-def create_slot(examiner, exam_id, start, end, capacity, now):
+def create_slot(examiner, exam_id, start, end, capacity, now= None):
     now = now or datetime.utcnow()
     if examiner.is_approved_examiner == False: # is_approved_examiner wala function check krna hoga
         raise PermissionDenied("Examiner is not approved yet")
