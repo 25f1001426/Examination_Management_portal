@@ -15,12 +15,19 @@ Transitions= {
     'completed':     (),
 }
 
-def validate_timelines(c_start=None,c_end=None,b_start=None,b_end=None):
-    if c_start and c_end and c_start >= c_end:
-        raise ServiceError("Booking slot ended before it started")
-    if b_start and b_end and b_start >= b_end:
+# def validate_timelines(c_start=None,c_end=None,b_start=None,b_end=None):
+#     if c_start and c_end and c_start >= c_end:
+#         raise ServiceError("Booking slot ended before it started")
+#     if b_start and b_end and b_start >= b_end:
+#         raise ServiceError('Booking must start before it ends.')
+#     if c_end and b_start and c_end > b_start:
+#         raise ServiceError('Slot creation must end before student booking starts.')
+def validate_timelines(slot_creation_start=None, slot_creation_end=None,booking_start=None, booking_end=None):
+    if slot_creation_start and slot_creation_end and slot_creation_start >= slot_creation_end:
+        raise ServiceError('Slot creation must start before it ends.')
+    if booking_start and booking_end and booking_start >= booking_end:
         raise ServiceError('Booking must start before it ends.')
-    if c_end and b_start and c_end > b_start:
+    if slot_creation_end and booking_start and slot_creation_end > booking_start:
         raise ServiceError('Slot creation must end before student booking starts.')
 
 def rubric_total(e):
