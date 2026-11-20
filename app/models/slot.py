@@ -27,7 +27,7 @@ class ExaminationSlot(db.Model):
     end_time = db.Column(db.DateTime, nullable=False)
     capacity = db.Column(db.Integer, nullable=False, default=1)
     avl_seat = db.Column(db.Integer,nullable=False)
-    status = db.Column(db.String(10), nullable=False, default='Available')
+    status = db.Column(db.String(10), nullable=False,default='Open')
 
     examination = db.relationship('Examination', back_populates='slots')
     examiner = db.relationship('User', back_populates='slots')

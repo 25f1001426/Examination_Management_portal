@@ -8,7 +8,7 @@ from .errors import ServiceError
 # booking is completed
 
 Transitions= {
-    'draft':('slot_creation'),
+    'draft':('slot_creation',),
     'slot_creation': ('booking_open', 'draft'),
     'booking_open':  ('closed',),
     'closed':        ('completed', 'booking_open'), 
@@ -31,7 +31,7 @@ def validate_timelines(slot_creation_start=None, slot_creation_end=None,booking_
         raise ServiceError('Slot creation must end before student booking starts.')
 
 def rubric_total(e):
-    return(sum(r.exam_marks for r in e.rubrics))
+    return(sum(r.max_marks for r in e.rubrics))
 
 def check_slot_creation(exam):
     total = rubric_total(exam)
@@ -66,10 +66,7 @@ def change_status(exam, new_status, force_complete=False):
 
 
 def auto_close_expired(now=None):
-    expired = Examination.query.filter(
-        Examination.status == 'booking_open',
-        Examination.booking_end.isnot(None),
-        Examination.booking_end < now).all()
+    expired = Examination.query.filter(Examination.status == 'booking_open',Examination.booking_end.isnot(None),Examination.booking_end < now).all()
     for exam in expired:
         exam.status = 'closed'
         exam.booking_open = False

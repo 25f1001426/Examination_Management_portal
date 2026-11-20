@@ -7,7 +7,7 @@ from .errors import ServiceError, NotFound, PermissionDenied
 Occupying = ('booked', 'completed') 
 
 def count_seat_taken(slot_id):
-    return Booking.query.filter(Booking.slot_id == slot_id,Booking.status.in_(Occupying)).count
+    return Booking.query.filter(Booking.slot_id == slot_id,Booking.status.in_(Occupying)).count()
 
 def get_slot(slot_id):
     slot = db.session.get(ExaminationSlot,slot_id)
@@ -50,9 +50,6 @@ def book_slot(user, slot_id,now):
     
     booking = Booking(student_id = user.id, slot_id= slot.id, examination_id=exam.id) 
     db.session.add(booking)
-    
-    # adding try & catch block to avoid any error in database to avoid duplicacy or any other integrity error
-    
     try:
         db.session.flush()
     except IntegrityError:
