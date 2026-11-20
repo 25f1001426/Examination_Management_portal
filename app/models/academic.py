@@ -44,7 +44,7 @@ class Course(db.Model):
     name = db.Column(db.String(100), nullable=False, index=True)
     code = db.Column(db.String(20), unique=True, nullable=False)
     description = db.Column(db.Text)
-    status = db.Column(db.String(20),nullable = False)
+    status = db.Column(db.String(20),nullable = False, default='active')
     
     examinations = db.relationship('Examination', back_populates='course',cascade='all, delete-orphan')
 
