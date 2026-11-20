@@ -17,8 +17,7 @@ def s(app):
     db.session.add(booking)
     db.session.commit()
     rid = {r.criterion: r.id for r in exam.rubrics}
-    return SimpleNamespace(ex=ex, other=other, admin=admin, stu=stu, exam=exam,
-                           booking=booking, content=rid['Content'], delivery=rid['Delivery'])
+    return SimpleNamespace(ex=ex, other=other, admin=admin, stu=stu, exam=exam,booking=booking, content=rid['Content'], delivery=rid['Delivery'])
 
 
 def _good(s):
