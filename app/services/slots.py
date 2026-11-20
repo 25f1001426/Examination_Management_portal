@@ -1,7 +1,7 @@
 from attr import define
 
 from ..extensions import db
-from polars import datetime
+from datetime import datetime, UTC, timezone
 from ..models import Examination, ExaminationSlot, User
 from .booking import count_seat_taken
 from .errors import ServiceError, NotFound, PermissionDenied
@@ -22,7 +22,7 @@ def check_overlap(examiner_id, start, end, slot_id=None):
         raise ServiceError("This slot overlaps with another slot for the same examiner.")
 
 def create_slot(examiner, exam_id, start, end, capacity, now= None):
-    now = now or datetime.utcnow()
+    now = now or datetime.now(UTC)
     if examiner.is_approved_examiner == False: # is_approved_examiner wala function check krna hoga
         raise PermissionDenied("Examiner is not approved yet")
     exam = db.session.get(Examination, exam_id)
