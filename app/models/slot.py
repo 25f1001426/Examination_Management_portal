@@ -41,8 +41,7 @@ class ExaminationSlot(db.Model):
 
     @property
     def booked_count(self):
-        return sum(1 for b in self.bookings if b.status == 'booked')
-
+        return sum(1 for b in self.bookings if b.status in ('booked', 'completed'))
     @property
     def seats_left(self):
         return self.capacity - self.booked_count
