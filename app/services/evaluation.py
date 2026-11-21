@@ -1,6 +1,6 @@
 import math
 
-from polars import datetime
+from ..utils import utcnow
 from ..extensions import db
 from ..models import Booking, Evaluation, ExaminationSlot, RubricScore, Examination
 from .errors import ServiceError, NotFound, PermissionDenied
@@ -51,7 +51,7 @@ def evaluate_booking(examiner, booking_id, scores, remarks=''):
     ev.total_obtained = sum(clean.values())
     ev.remarks = remarks
     ev.evaluator_id = examiner.id
-    ev.evaluated_at = datetime.utcnow()
+    ev.evaluated_at = utcnow()
     booking.status = 'completed'
     db.session.commit()
     return ev
