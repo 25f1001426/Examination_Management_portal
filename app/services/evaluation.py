@@ -1,6 +1,6 @@
 import math
 
-from ..utils import utcnow
+from ..utils.timeutils import utcnow
 from ..extensions import db
 from ..models import Booking, Evaluation, ExaminationSlot, RubricScore, Examination
 from .errors import ServiceError, NotFound, PermissionDenied

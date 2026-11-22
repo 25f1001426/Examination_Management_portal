@@ -2,7 +2,7 @@ from attr import define
 
 from ..extensions import db
 # from datetime import datetime, UTC, timezone
-from ..utils import utcnow
+from ..utils.timeutils import utcnow
 from ..models import Examination, ExaminationSlot, User
 from .booking import count_seat_taken
 from .errors import ServiceError, NotFound, PermissionDenied

@@ -1,4 +1,4 @@
-from ..utils import utcnow
+from ..utils.timeutils import utcnow
 from sqlalchemy.exc import IntegrityError
 from ..extensions import db
 from ..models import Booking, ExaminationSlot
