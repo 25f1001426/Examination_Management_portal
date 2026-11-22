@@ -1,4 +1,4 @@
-from polars import datetime
+from ..utils import utcnow
 from sqlalchemy.exc import IntegrityError
 from ..extensions import db
 from ..models import Booking, ExaminationSlot
@@ -84,7 +84,7 @@ def reschedule_booking(booking_id, new_slot_id):
     return booking
 
 def cancel_booking(student, booking_id, now=None):
-    now = now or datetime.utcnow()
+    now = now or utcnow()
     booking = db.session.get(Booking, booking_id)
     if not booking or booking.student_id != student.id:
         raise NotFound('Booking not found.')
