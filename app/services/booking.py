@@ -27,7 +27,8 @@ def open_booking(exam,now):
     if exam.booking_end and now >exam.booking_end:
         raise ServiceError('Booking deadline has passed')
 
-def book_slot(user, slot_id,now):
+def book_slot(user, slot_id,now = None):
+    now = now or utcnow()
     if(user.role != 'student'):
         raise PermissionDenied("Only students can book exam slot")
 
