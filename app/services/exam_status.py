@@ -1,6 +1,7 @@
 from ..extensions import db
 from ..models import Examination,Booking
 from .errors import ServiceError
+from ..utils.timeutils import utcnow
 
 ## first we will create the slot then
 # start the booking
@@ -66,6 +67,7 @@ def change_status(exam, new_status, force_complete=False):
 
 
 def auto_close_expired(now=None):
+    now = now or utcnow()
     expired = Examination.query.filter(Examination.status == 'booking_open',Examination.booking_end.isnot(None),Examination.booking_end < now).all()
     for exam in expired:
         exam.status = 'closed'
