@@ -69,3 +69,18 @@ def delete_slot(examiner, slot_id):
     slot = edit_slot(examiner, slot_id)
     db.session.delete(slot)
     db.session.commit()
+
+def change_examiner(slot_id, new_examiner_id):
+    slot = db.session.get(ExaminationSlot, slot_id)
+    if not slot:
+        raise NotFound('Slot not found.')
+    new = db.session.get(User, new_examiner_id)
+    if not new or not new.is_approved_examiner:
+        raise ServiceError('The new examiner must be an approved by admin.')
+    check_overlap(new.id, slot.start_time, slot.end_time, slot_id=slot.id)
+
+    if new not in slot.examination.examiners:
+        slot.examination.examiners.append(new)
+    slot.examiner = new
+    db.session.commit()
+    return slot
