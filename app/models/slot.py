@@ -22,7 +22,7 @@ class ExaminationSlot(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     examination_id = db.Column(db.Integer, db.ForeignKey('examinations.id'), nullable=False)
     examiner_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    date = db.Column(db.Date, nullable=False)
+    # date = db.Column(db.Date, nullable=False)
     start_time = db.Column(db.DateTime, nullable=False)
     end_time = db.Column(db.DateTime, nullable=False)
     capacity = db.Column(db.Integer, nullable=False, default=1)
@@ -39,6 +39,9 @@ class ExaminationSlot(db.Model):
         db.CheckConstraint("status IN ('Available','Full','Cancelled','Completed')", name='ck_slot_status'),
     )
 
+    @property
+    def date(self):
+        return self.start_time.date()
     @property
     def booked_count(self):
         return sum(1 for b in self.bookings if b.status in ('booked', 'completed'))
