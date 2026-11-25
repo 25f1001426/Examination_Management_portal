@@ -22,7 +22,7 @@ def check_overlap(examiner_id, start, end, slot_id=None):
 
 def create_slot(examiner, exam_id, start, end, capacity, now= None):
     now = now or utcnow()
-    if examiner.is_approved_examiner == False: # is_approved_examiner wala function check krna hoga
+    if examiner.is_approved == False: # is_approved wala function check krna hoga
         raise PermissionDenied("Examiner is not approved yet")
     exam = db.session.get(Examination, exam_id)
     if not exam:
@@ -75,7 +75,7 @@ def change_examiner(slot_id, new_examiner_id):
     if not slot:
         raise NotFound('Slot not found.')
     new = db.session.get(User, new_examiner_id)
-    if not new or not new.is_approved_examiner:
+    if not new or not new.is_approved:
         raise ServiceError('The new examiner must be an approved by admin.')
     check_overlap(new.id, slot.start_time, slot.end_time, slot_id=slot.id)
 

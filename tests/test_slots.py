@@ -5,13 +5,14 @@ from app.extensions import db
 from app.services import slots as ss
 from app.services.errors import ServiceError, PermissionDenied
 from .conftest import make_user, make_exam, make_slot
+from app.utils.timeutils import utcnow
 
 
 @pytest.fixture
 def s(app):
     ex, other = make_user('examiner', 'ex@x.com'), make_user('examiner', 'o@x.com')
     exam = make_exam(status='slot_creation', examiners=[ex])
-    return SimpleNamespace(ex=ex, other=other, exam=exam,start=datetime.utcnow() + timedelta(days=2))
+    return SimpleNamespace(ex=ex, other=other, exam=exam,start=utcnow() + timedelta(days=2))
 
 
 def _create(s, user=None, capacity=3, start=None):

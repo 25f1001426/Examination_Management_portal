@@ -26,8 +26,9 @@ class ExaminationSlot(db.Model):
     start_time = db.Column(db.DateTime, nullable=False)
     end_time = db.Column(db.DateTime, nullable=False)
     capacity = db.Column(db.Integer, nullable=False, default=1)
-    avl_seat = db.Column(db.Integer,nullable=False)
-    status = db.Column(db.String(10), nullable=False,default='Open')
+    # avl_seat = db.Column(db.Integer,nullable=False)
+    status = db.Column(db.String(10), nullable=False,default='open')
+    
 
     examination = db.relationship('Examination', back_populates='slots')
     examiner = db.relationship('User', back_populates='slots')
@@ -36,7 +37,7 @@ class ExaminationSlot(db.Model):
     __table_args__ = (
         db.CheckConstraint('start_time < end_time', name='ck_slot_times'),
         db.CheckConstraint('capacity > 0', name='ck_slot_capacity'),
-        db.CheckConstraint("status IN ('Available','Full','Cancelled','Completed')", name='ck_slot_status'),
+        db.CheckConstraint("status IN ('open','closed')", name='ck_slot_status'),
     )
 
     @property

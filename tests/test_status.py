@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from app.utils.timeutils import utcnow
 import pytest
 from app.extensions import db
 from app.models import Booking
@@ -66,7 +67,7 @@ def test_complete_blocked_by_pending_evaluations(app):
 
 def test_auto_close_expired(app):
     exam = make_exam(status='booking_open')
-    exam.booking_end = datetime.utcnow() - timedelta(hours=1)
+    exam.booking_end = utcnow() - timedelta(hours=1)
     db.session.commit()
     assert auto_close_expired() == 1
     assert exam.status == 'closed' and not exam.booking_open

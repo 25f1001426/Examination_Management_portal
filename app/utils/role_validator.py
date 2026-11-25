@@ -10,7 +10,7 @@ def role_required(*roles):
         def wrapper(*args, **kwargs):
             if current_user.role not in roles:
                 abort(403)
-            if current_user.role == 'examiner' and not current_user.is_approved_examiner:
+            if current_user.role == 'examiner' and not current_user.is_approved:
                 abort(403)
             return f(*args, **kwargs)
         return wrapper

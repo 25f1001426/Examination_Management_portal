@@ -28,7 +28,7 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, raw)
 
     @property
-    def is_approved_examiner(self):
+    def is_approved(self):
         p = self.examiner_profile
         return self.role == 'examiner' and bool(p and p.is_approved and p.is_active)
 

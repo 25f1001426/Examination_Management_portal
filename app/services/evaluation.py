@@ -12,7 +12,7 @@ def evaluate_booking(examiner, booking_id, scores, remarks=''):
     booking = db.session.get(Booking, booking_id)
     if not booking:
         raise NotFound('Booking not found.')
-    if not examiner.is_approved_examiner or booking.slot.examiner_id != examiner.id:
+    if not examiner.is_approved or booking.slot.examiner_id != examiner.id:
         raise PermissionDenied('You can only evaluate students booked into your own slots.')
     if booking.status == 'cancelled':
         raise ServiceError('Cancelled bookings cannot be evaluated.')
@@ -61,7 +61,7 @@ def publish_results(user, exam_id):
     if not db.session.get(Examination, exam_id):
         raise NotFound('Examination not found.')
     is_admin = user.role == 'admin'
-    if not (is_admin or user.is_approved_examiner):
+    if not (is_admin or user.is_approved):
         raise PermissionDenied('Not allowed to publish results.')
 
     q = (Evaluation.query
