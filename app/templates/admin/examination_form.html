@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h3 class="mb-4">{{ title }}</h3>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.name) }}{{ field(form.course_id) }}
+    <div class="row">
+      <div class="col-md-6">{{ field(form.exam_date) }}</div>
+      <div class="col-md-3">{{ field(form.duration_minutes) }}</div>
+      <div class="col-md-3">{{ field(form.total_marks) }}</div>
+    </div>
+    <h5 class="mt-3">Timelines</h5>
+    <div class="row">
+      <div class="col-md-6">{{ field(form.slot_creation_start) }}</div>
+      <div class="col-md-6">{{ field(form.slot_creation_end) }}</div>
+      <div class="col-md-6">{{ field(form.booking_start) }}</div>
+      <div class="col-md-6">{{ field(form.booking_end) }}</div>
+    </div>
+    {{ field(form.examiner_ids) }}
+    <div class="form-text mb-3">Hold Ctrl/Cmd to select several. Only approved, active examiners appear.</div>
+    {{ form.submit(class="btn btn-primary") }}
+    <a class="btn btn-link" href="{{ url_for('admin.examinations') }}">Cancel</a>
+  </form>
+</div></div></div></div>
+{% endblock %}
