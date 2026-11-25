@@ -2,7 +2,9 @@ from flask_wtf import FlaskForm
 from wtforms import (StringField, TextAreaField, IntegerField, DateTimeLocalField, SelectField, SelectMultipleField, SubmitField)
 from wtforms.validators import DataRequired, Length, NumberRange, Optional, ValidationError
 from ...models import Course
-
+from wtforms import PasswordField
+from wtforms.validators import Email
+from ...models import User
 
 class CourseForm(FlaskForm):
     name = StringField('Course name', validators=[DataRequired(), Length(max=100)])
@@ -34,3 +36,22 @@ class ExaminationForm(FlaskForm):
     booking_end = DateTimeLocalField('Booking deadline', format='%Y-%m-%dT%H:%M',validators=[Optional()])
     examiner_ids = SelectMultipleField('Assigned examiners', coerce=int, validators=[Optional()])
     submit = SubmitField('Save')
+    
+class RubricForm(FlaskForm):
+    criterion = StringField('Criterion', validators=[DataRequired(), Length(max=100)])
+    description = TextAreaField('Description', validators=[Optional(), Length(max=1000)])
+    max_marks = IntegerField('Max marks', validators=[DataRequired(), NumberRange(1, 1000)])
+    submit = SubmitField('Save')
+
+
+class AdminExaminerForm(FlaskForm):
+    name = StringField('Full name', validators=[DataRequired(), Length(2, 80)])
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=120)])
+    department = StringField('Department', validators=[DataRequired(), Length(max=100)])
+    phone = StringField('Phone', validators=[Optional(), Length(max=20)])
+    password = PasswordField('Password', validators=[DataRequired(), Length(8, 128)])
+    submit = SubmitField('Add examiner')
+
+    def validate_email(self, field):
+        if User.query.filter_by(email=field.data.lower().strip()).first():
+            raise ValidationError('This email is already registered.')

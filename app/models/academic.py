@@ -95,9 +95,13 @@ class ExaminationRubric(db.Model):
     examination_id = db.Column(db.Integer, db.ForeignKey('examinations.id'), nullable=False)
     criterion = db.Column(db.String(100), nullable=False)
     description = db.Column(db.Text)
-    weightage = db.Column(db.Integer,nullable=False,default =0)
     max_marks = db.Column(  db.Integer, nullable=False)
 
     examination = db.relationship('Examination', back_populates='rubrics')
 
     __table_args__ = (db.CheckConstraint('max_marks > 0', name='ck_rubric_marks'),)
+
+@property
+def weightage(self):
+        total = self.examination.total_marks if self.examination else 0
+        return round(self.max_marks * 100 / total, 1) if total else 0
