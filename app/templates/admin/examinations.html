@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Examinations</h2>
+  <a class="btn btn-primary" href="{{ url_for('admin.examination_new') }}">+ New examination</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-5 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name, course or ID"></div>
+  <div class="col-sm-4 col-md-3">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for s in ['draft','slot_creation','booking_open','closed','completed'] %}
+      <option value="{{ s }}" {{ 'selected' if s == status }}>{{ s.replace('_',' ')|title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Date</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in pagination.items %}
+    <tr>
+      <td>{{ e.id }}</td><td>{{ e.name }}</td><td>{{ e.course.code }}</td>
+      <td>{{ e.exam_date.strftime('%d %b %Y %H:%M') }}</td>
+      <td><span class="badge bg-secondary">{{ e.status.replace('_',' ')|title }}</span></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.examination_edit', exam_id=e.id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('admin.examination_delete', exam_id=e.id) }}"
+              onsubmit="return confirm('Delete this examination?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="6" class="text-center text-muted">No examinations found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pagination.pages > 1 %}
+<nav><ul class="pagination">
+  {% for p in range(1, pagination.pages + 1) %}
+  <li class="page-item {{ 'active' if p == pagination.page }}">
+    <a class="page-link" href="{{ url_for('admin.examinations', page=p, q=q, status=status) }}">{{ p }}</a></li>
+  {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}
