@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Courses</h2>
+  <a class="btn btn-primary" href="{{ url_for('admin.course_new') }}">+ New course</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-6 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name or code"></div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th>ID</th><th>Code</th><th>Name</th><th>Exams</th><th></th></tr></thead>
+  <tbody>
+  {% for c in pagination.items %}
+    <tr>
+      <td>{{ c.id }}</td><td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.examinations|length }}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.course_edit', course_id=c.id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('admin.course_delete', course_id=c.id) }}"
+              onsubmit="return confirm('Delete this course?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">No courses found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pagination.pages > 1 %}
+<nav><ul class="pagination">
+  {% for p in range(1, pagination.pages + 1) %}
+  <li class="page-item {{ 'active' if p == pagination.page }}">
+    <a class="page-link" href="{{ url_for('admin.courses', page=p, q=q) }}">{{ p }}</a></li>
+  {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}
