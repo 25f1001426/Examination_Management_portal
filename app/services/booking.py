@@ -16,7 +16,7 @@ def get_slot(slot_id):
     return slot
 
 def sync_slot_status(slot):
-    slot.status = 'closed' if count_seat_taken(slot.id) >= slot.capacity else open
+    slot.status = 'closed' if count_seat_taken(slot.id) >= slot.capacity else 'open'
     
 def open_booking(exam,now):
     if exam.status !='booking_open':
