@@ -35,10 +35,9 @@ def rubric_total(e):
     return sum(r.max_marks for r in e.rubrics)
 
 def check_slot_creation(exam):
-    total = rubric_total(exam)
     if not exam.rubrics:
         raise ServiceError("No Rubrics,To acreate slot add exam rubrics")
-    
+    total = rubric_total(exam)
     if(total != exam.total_marks):
         raise ServiceError("Contradition in the total exam marks")
     if not exam.examiners:
@@ -57,7 +56,7 @@ def change_status(exam, new_status, force_complete=False):
     if new_status == 'completed' and not force_complete:
         pending = Booking.query.filter_by(examination_id=exam.id, status='booked').count()
         if pending:
-            raise ServiceError(f'{pending} booking(s) still have pending evaluation.')
+            raise ServiceError(f'{pending} bookings still have pending evaluation.')
 
     exam.status = new_status
     exam.slot_creation_open = new_status == 'slot_creation'
