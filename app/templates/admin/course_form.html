@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h3 class="mb-4">{{ title }}</h3>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.name) }}{{ field(form.code) }}{{ field(form.description) }}
+    {{ form.submit(class="btn btn-primary") }}
+    <a class="btn btn-link" href="{{ url_for('admin.courses') }}">Cancel</a>
+  </form>
+</div></div></div></div>
+{% endblock %}
