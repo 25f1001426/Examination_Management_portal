@@ -1,6 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<h2>Admin Dashboard</h2>
-<p class="text-muted">Welcome, {{ current_user.name }}.</p>
+<h2 class>Admin Dashboard</h2>
+<div>
+  {% for label, key, endpoint in [
+      ('Courses','courses','admin.courses'),
+      ('Examinations','examinations','admin.examinations'),
+      ('Examiners','examiners',None), ('Students','students',None),
+      ('Slots','slots',None), ('Bookings','bookings',None)] %}
+  <div class="col-6 col-md-4 col-lg-2 mb-3">
+    <div class="card text-center shadow-sm h-100"><div class="card-body">
+      <div class="display-6">{{ stats[key] }}</div>
+      <div class="text-muted">{{ label }}</div>
+      {% if endpoint %}<a href="{{ url_for(endpoint) }}" class="stretched-link"></a>{% endif %}
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% if stats.pending_examiners %}
+<div class="alert alert-warning mt-4">{{ stats.pending_examiners }} examiners awaiting approval.</div>
+{% endif %}
 {% endblock %}
