@@ -32,7 +32,7 @@ def validate_timelines(slot_creation_start=None, slot_creation_end=None,booking_
         raise ServiceError('Slot creation must end before student booking starts.')
 
 def rubric_total(e):
-    return(sum(r.max_marks for r in e.rubrics))
+    return sum(r.max_marks for r in e.rubrics)
 
 def check_slot_creation(exam):
     total = rubric_total(exam)
