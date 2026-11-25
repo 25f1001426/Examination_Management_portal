@@ -39,7 +39,7 @@ def check_slot_creation(exam):
         raise ServiceError("No Rubrics,To acreate slot add exam rubrics")
     total = rubric_total(exam)
     if(total != exam.total_marks):
-        raise ServiceError("Contradition in the total exam marks")
+        raise ServiceError("Rubric marks ({total}) must add up to the exam total ({exam.total_marks}).")
     if not exam.examiners:
         raise ServiceError("No examiner assinged")
 
