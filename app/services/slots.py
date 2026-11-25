@@ -30,9 +30,9 @@ def create_slot(examiner, exam_id, start, end, capacity, now= None):
     if examiner not in exam.examiners:
         raise PermissionDenied("Examiner is not assigned to this examination")
     if exam.status != 'slot_creation':
-        raise ServiceError("Slot creation is not open for this examination")
-    if (exam.slot_creation_start and now < exam.slot_creation_start) or (exam.slot_creation_end and now > exam.slot_creation_end):
-        raise ServiceError("Slot creation is not currently open for this examination")
+        raise ServiceError("Slot creation is closed for this examination.")
+    if ((exam.slot_creation_start and now < exam.slot_creation_start) or (exam.slot_creation_end and now > exam.slot_creation_end)):
+        raise ServiceError("Outside the slot creation window.")
     check_fields(start, end, capacity)
     
     if(start <= now):
@@ -52,7 +52,7 @@ def edit_slot(examiner, slot_id):
     if slot.examiner_id != examiner.id:
         raise PermissionDenied("You are not the owner of this slot")
     if slot.examination.status not in ('draft', 'slot_creation') or count_seat_taken(slot.id):
-        raise ServiceError("Slot cannot be edited at this stage")
+        raise ServiceError("Slots can only be changed before student booking starts.")
     return slot
 
 def update_slot(examiner,slot_id,start,end,capacity):
