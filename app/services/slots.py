@@ -10,7 +10,7 @@ max_capacity = 50
 def check_fields(start,end,capacity):
     if start >= end:
         raise ServiceError("Slot ended before it started")
-    if capacity <= 0 or capacity > max_capacity:
+    if not isinstance(capacity, int) or capacity <= 0 or capacity > max_capacity:
         raise ServiceError("Capacity must be greater than zero and less than or equal to the maximum capacity")
 
 def check_overlap(examiner_id, start, end, slot_id=None):
