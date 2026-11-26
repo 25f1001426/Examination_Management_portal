@@ -1,10 +1,14 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from ...extensions import db
 from ...models import (User, Course, Examination, ExaminationSlot, Booking)
 from ...services.errors import ServiceError
 from ...services.exam_status import validate_timelines
 from ...utils.role_validator import role_required
 from .forms import CourseForm, ExaminationForm
+from ...models import (ExaminationRubric, ExaminerProfile)
+from ...services import rubrics as rubric_service
+from ...services.exam_status import change_status
+from .forms import RubricForm, AdminExaminerForm
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -177,3 +181,142 @@ def examination_delete(exam_id):
         db.session.commit()
         flash('Examination deleted.', 'success')
     return redirect(url_for('admin.examinations'))
+
+#Examination detail 
+STATUS_ACTIONS = {
+    'draft':         [('slot_creation', 'Open slot creation', 'primary')],
+    'slot_creation': [('booking_open', 'Open student booking', 'success'),('draft', 'Close slot creation', 'warning')],
+    'booking_open':  [('closed', 'Close booking', 'danger')],
+    'closed':        [('completed', 'Mark completed', 'success'), ('booking_open', 'Reopen booking', 'warning')],
+    'completed':     [],
+}
+
+
+@admin_bp.route('/examinations/<int:exam_id>')
+@role_required('admin')
+def examination_detail(exam_id):
+    exam = db.get_or_404(Examination, exam_id)
+    return render_template('admin/examination_detail.html', exam=exam,actions=STATUS_ACTIONS[exam.status])
+
+
+@admin_bp.route('/examinations/<int:exam_id>/status', methods=['POST'])
+@role_required('admin')
+def examination_status(exam_id):
+    exam = db.get_or_404(Examination, exam_id)
+    try:
+        change_status(exam, request.form.get('status', ''))
+        flash(f'Status changed to {exam.status.replace("_", " ")}.', 'success')
+    except ServiceError as e:
+        flash(str(e), 'danger')
+    return redirect(url_for('admin.examination_detail', exam_id=exam.id))
+
+
+# Rubrics
+@admin_bp.route('/examinations/<int:exam_id>/rubrics', methods=['GET', 'POST'])
+@role_required('admin')
+def rubrics(exam_id):
+    exam = db.get_or_404(Examination, exam_id)
+    form = RubricForm()
+    if form.validate_on_submit():
+        try:
+            rubric_service.add_rubric(exam, form.criterion.data, form.description.data,form.max_marks.data)
+            flash('Rubric added.', 'success')
+            return redirect(url_for('admin.rubrics', exam_id=exam.id))
+        except ServiceError as e:
+            flash(str(e), 'danger')
+    used = sum(r.max_marks for r in exam.rubrics)
+    return render_template('admin/rubrics.html', exam=exam, form=form, used=used)
+
+
+@admin_bp.route('/rubrics/<int:rubric_id>/edit', methods=['GET', 'POST'])
+@role_required('admin')
+def rubric_edit(rubric_id):
+    rubric = db.get_or_404(ExaminationRubric, rubric_id)
+    form = RubricForm(obj=rubric)
+    if form.validate_on_submit():
+        try:
+            rubric_service.update_rubric(rubric.id, form.criterion.data,form.description.data, form.max_marks.data)
+            flash('Rubric updated.', 'success')
+            return redirect(url_for('admin.rubrics', exam_id=rubric.examination_id))
+        except ServiceError as e:
+            flash(str(e), 'danger')
+    return render_template('admin/rubric_form.html', form=form, rubric=rubric)
+
+
+@admin_bp.route('/rubrics/<int:rubric_id>/delete', methods=['POST'])
+@role_required('admin')
+def rubric_delete(rubric_id):
+    rubric = db.get_or_404(ExaminationRubric, rubric_id)
+    exam_id = rubric.examination_id
+    try:
+        rubric_service.delete_rubric(rubric.id)
+        flash('Rubric deleted.', 'success')
+    except ServiceError as e:
+        flash(str(e), 'danger')
+    return redirect(url_for('admin.rubrics', exam_id=exam_id))
+
+
+# Examiners 
+@admin_bp.route('/examiners')
+@role_required('admin')
+def examiners():
+    q = request.args.get('q', '').strip()
+    state = request.args.get('state', '')
+    page = request.args.get('page', 1, type=int)
+    query = User.query.join(User.examiner_profile).filter(User.role == 'examiner')
+    if q:
+        like = f'%{q}%'
+        conds = [User.name.ilike(like), User.email.ilike(like)]
+        if q.isdigit():
+            conds.append(User.id == int(q))
+        query = query.filter(db.or_(*conds))
+    if state == 'pending':
+        query = query.filter(ExaminerProfile.is_approved.is_(False))
+    elif state == 'active':
+        query = query.filter(ExaminerProfile.is_approved.is_(True),ExaminerProfile.is_active.is_(True))
+    elif state == 'inactive':
+        query = query.filter(ExaminerProfile.is_approved.is_(True),ExaminerProfile.is_active.is_(False))
+    pagination = query.order_by(User.name).paginate(page=page, per_page=PER_PAGE,error_out=False)
+    return render_template('admin/examiners.html', pagination=pagination, q=q, state=state)
+
+
+@admin_bp.route('/examiners/new', methods=['GET', 'POST'])
+@role_required('admin')
+def examiner_new():
+    form = AdminExaminerForm()
+    if form.validate_on_submit():
+        user = User(name=form.name.data.strip(), email=form.email.data.lower().strip(),
+                    role='examiner')
+        user.set_password(form.password.data)
+        user.examiner_profile = ExaminerProfile(
+            department=form.department.data.strip(),
+            phone=(form.phone.data or '').strip(),
+            is_approved=True, is_active=True) 
+        db.session.add(user)
+        db.session.commit()
+        flash('Examiner added and approved.', 'success')
+        return redirect(url_for('admin.examiners'))
+    return render_template('admin/examiner_form.html', form=form)
+
+
+@admin_bp.route('/examiners/<int:user_id>/<action>', methods=['POST'])
+@role_required('admin')
+def examiner_action(user_id, action):
+    user = db.get_or_404(User, user_id)
+    if user.role != 'examiner' or not user.examiner_profile:
+        abort(404)
+    profile = user.examiner_profile
+    if action == 'approve':
+        profile.is_approved, profile.is_active = True, True
+        msg = f'{user.name} approved.'
+    elif action == 'deactivate':
+        profile.is_active = False
+        msg = f'{user.name} deactivated and can no longer log in.'
+    elif action == 'reactivate' and profile.is_approved:
+        profile.is_active = True
+        msg = f'{user.name} reactivated.'
+    else:
+        abort(400)
+    db.session.commit()
+    flash(msg, 'success')
+    return redirect(request.referrer or url_for('admin.examiners'))

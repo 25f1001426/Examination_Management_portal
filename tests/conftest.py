@@ -50,7 +50,7 @@ def make_exam(status='booking_open', examiners=(), with_rubrics=True, total_mark
         booking_start=now - timedelta(days=1), booking_end=now + timedelta(days=5),
         slot_creation_open=(status == 'slot_creation'), booking_open=(status == 'booking_open'))
     if with_rubrics:
-        exam.rubrics = [ExaminationRubric(criterion='Content', max_marks=60, weightage=60),ExaminationRubric(criterion='Delivery', max_marks=40, weightage=40)]
+        exam.rubrics = [ExaminationRubric(criterion='Content', max_marks=60),ExaminationRubric(criterion='Delivery', max_marks=40)]
     exam.examiners = list(examiners)
     db.session.add(exam)
     db.session.commit()

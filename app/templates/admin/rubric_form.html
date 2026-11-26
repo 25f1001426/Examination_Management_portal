@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}Edit rubric{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h3 class="mb-4">Edit rubric</h3>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.criterion) }}{{ field(form.max_marks) }}{{ field(form.description) }}
+    {{ form.submit(class="btn btn-primary") }}
+    <a class="btn btn-link" href="{{ url_for('admin.rubrics', exam_id=rubric.examination_id) }}">Cancel</a>
+  </form>
+</div></div></div></div>
+{% endblock %}

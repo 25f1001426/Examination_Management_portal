@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}Rubrics{% endblock %}
+{% block content %}
+<h2>Rubrics: {{ exam.name }}</h2>
+<p class="text-muted">
+  Allocated <strong>{{ used }}</strong> of <strong>{{ exam.total_marks }}</strong> marks.
+  {% if used == exam.total_marks %}<span class="badge bg-success">Complete</span>
+  {% else %}<span class="badge bg-warning text-dark">{{ exam.total_marks - used }} marks left to allocate</span>{% endif %}
+</p>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>Criterion</th><th>Description</th><th>Max marks</th><th>Weight</th><th></th></tr></thead>
+  <tbody>
+  {% for r in exam.rubrics %}
+    <tr><td>{{ r.criterion }}</td><td>{{ r.description }}</td><td>{{ r.max_marks }}</td><td>{{ r.weightage }}%</td>
+      <td class="text-end">
+        {% if exam.status == 'draft' %}
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.rubric_edit', rubric_id=r.id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('admin.rubric_delete', rubric_id=r.id) }}"
+              onsubmit="return confirm('Delete this rubric?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+        {% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">No rubrics yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if exam.status == 'draft' %}
+<div class="card shadow-sm"><div class="card-body">
+  <h5>Add rubric</h5>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row">
+      <div class="col-md-5">{{ field(form.criterion) }}</div>
+      <div class="col-md-3">{{ field(form.max_marks) }}</div>
+      <div class="col-md-12">{{ field(form.description) }}</div>
+    </div>
+    {{ form.submit(class="btn btn-primary") }}
+  </form>
+</div></div>
+{% else %}
+<div class="alert alert-info">Rubrics are locked because this examination is no longer a draft.</div>
+{% endif %}
+<a class="btn btn-link mt-2" href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}">Back to examination</a>
+{% endblock %}
