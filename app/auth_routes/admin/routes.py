@@ -3,12 +3,14 @@ from ...extensions import db
 from ...models import (User, Course, Examination, ExaminationSlot, Booking)
 from ...services.errors import ServiceError
 from ...services.exam_status import validate_timelines
-from ...utils.role_validator import role_required
+from ...utils.role_validator import role_required, func
 from .forms import CourseForm, ExaminationForm
 from ...models import (ExaminationRubric, ExaminerProfile)
 from ...services import rubrics as rubric_service
 from ...services.exam_status import change_status
 from .forms import RubricForm, AdminExaminerForm
+from ...services import booking as booking_service
+from ...services import slots as slot_service
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -320,3 +322,124 @@ def examiner_action(user_id, action):
     db.session.commit()
     flash(msg, 'success')
     return redirect(request.referrer or url_for('admin.examiners'))
+
+#27/11/26
+# Students
+@admin_bp.route('/students')
+@role_required('admin')
+def students():
+    q = request.args.get('q', '').strip()
+    page = request.args.get('page', 1, type=int)
+    query = User.query.filter(User.role == 'student')
+    if q:
+        like = f'%{q}%'
+        conds = [User.name.ilike(like), User.email.ilike(like)]
+        if q.isdigit():
+            conds.append(User.id == int(q))
+        query = query.filter(db.or_(*conds))
+    pagination = query.order_by(User.name).paginate(page=page, per_page=PER_PAGE,error_out=False)
+    return render_template('admin/students.html', pagination=pagination, q=q)
+
+
+# Slots
+@admin_bp.route('/slots')
+@role_required('admin')
+def slots_list():
+    q = request.args.get('q', '').strip()
+    exam_id = request.args.get('exam_id', type=int)
+    page = request.args.get('page', 1, type=int)
+    query = (ExaminationSlot.query.join(Examination, ExaminationSlot.examination_id == Examination.id).join(User, ExaminationSlot.examiner_id == User.id))
+    if q:
+        like = f'%{q}%'
+        conds = [Examination.name.ilike(like), User.name.ilike(like)]
+        if q.isdigit():
+            conds.append(ExaminationSlot.id == int(q))
+        query = query.filter(db.or_(*conds))
+    if exam_id:
+        query = query.filter(ExaminationSlot.examination_id == exam_id)
+    pagination = query.order_by(ExaminationSlot.start_time.desc()).paginate(
+        page=page, per_page=PER_PAGE, error_out=False)
+    exams = Examination.query.order_by(Examination.name).all()
+    return render_template('admin/slots.html', pagination=pagination, q=q,exam_id=exam_id, exams=exams)
+
+
+@admin_bp.route('/slots/<int:slot_id>')
+@role_required('admin')
+def slot_detail(slot_id):
+    slot = db.get_or_404(ExaminationSlot, slot_id)
+    candidates = [u for u in _approved_examiners() if u.id != slot.examiner_id]
+    return render_template('admin/slot_detail.html', slot=slot, candidates=candidates)
+
+
+@admin_bp.route('/slots/<int:slot_id>/examiner', methods=['POST'])
+@role_required('admin')
+def slot_examiner(slot_id):
+    db.get_or_404(ExaminationSlot, slot_id)
+    try:
+        new_id = int(request.form.get('examiner_id', ''))
+        slot_service.change_examiner(slot_id, new_id)
+        flash('Assigned examiner changed.', 'success')
+    except ValueError:
+        flash('Choose an examiner.', 'danger')
+    except ServiceError as e:
+        flash(str(e), 'danger')
+    return redirect(url_for('admin.slot_detail', slot_id=slot_id))
+
+
+# Bookings
+@admin_bp.route('/bookings')
+@role_required('admin')
+def bookings_list():
+    q = request.args.get('q', '').strip()
+    status = request.args.get('status', '')
+    exam_id = request.args.get('exam_id', type=int)
+    page = request.args.get('page', 1, type=int)
+    query = (Booking.query.join(User, Booking.student_id == User.id) .join(Examination, Booking.examination_id == Examination.id))
+    if q:
+        like = f'%{q}%'
+        conds = [User.name.ilike(like), User.email.ilike(like), Examination.name.ilike(like)]
+        if q.isdigit():
+            conds += [Booking.id == int(q), User.id == int(q)]
+        query = query.filter(db.or_(*conds))
+    if status:
+        query = query.filter(Booking.status == status)
+    if exam_id:
+        query = query.filter(Booking.examination_id == exam_id)
+    pagination = query.order_by(Booking.booked_at.desc()).paginate(
+        page=page, per_page=PER_PAGE, error_out=False)
+    return render_template('admin/bookings.html', pagination=pagination, q=q, status=status, exam_id=exam_id)
+
+
+@admin_bp.route('/bookings/<int:booking_id>/reschedule', methods=['GET', 'POST'])
+@role_required('admin')
+def booking_reschedule(booking_id):
+    booking = db.get_or_404(Booking, booking_id)
+    if request.method == 'POST':
+        try:
+            booking_service.reschedule_booking(booking.id,int(request.form.get('new_slot_id', '')))
+            flash('Booking rescheduled.', 'success')
+            return redirect(url_for('admin.bookings_list'))
+        except ValueError:
+            flash('Choose a slot.', 'danger')
+        except ServiceError as e:
+            flash(str(e), 'danger')
+    options = [s for s in booking.examination.slots
+               if s.id != booking.slot_id and s.seats_left > 0]
+    return render_template('admin/booking_reschedule.html', booking=booking, options=options)
+
+
+# History
+@admin_bp.route('/history')
+@role_required('admin')
+def history():
+    status = request.args.get('status', '')
+    page = request.args.get('page', 1, type=int)
+    query = Examination.query
+    if status:
+        query = query.filter(Examination.status == status)
+    pagination = query.order_by(Examination.exam_date.desc()).paginate(
+        page=page, per_page=PER_PAGE, error_out=False)
+    rows = (db.session.query(Booking.examination_id, Booking.status, func.count())
+            .group_by(Booking.examination_id, Booking.status).all())
+    counts = {(eid, st): n for eid, st, n in rows}
+    return render_template('admin/history.html', pagination=pagination, counts=counts,status=status)
