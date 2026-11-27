@@ -24,6 +24,11 @@
   <li class="nav-item"><a class="nav-link" href="{{ url_for(ep) }}">{{ label }}</a></li>
   {% endfor %}
 {% endif %}
+{% if current_user.role == 'examiner' %}
+  {% for label, ep in [('Dashboard','examiner.dashboard'),('My exams','examiner.exams'),('Profile','examiner.profile')] %}
+  <li class="nav-item"><a class="nav-link" href="{{ url_for(ep) }}">{{ label }}</a></li>
+  {% endfor %}
+{% endif %}
           <li class="nav-item"><span class="navbar-text me-3">
             {{ current_user.name }} <span class="badge bg-light text-primary">{{ current_user.role }}</span>
           </span></li>
