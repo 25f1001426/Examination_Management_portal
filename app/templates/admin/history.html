@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from '_pagination.html' import pager %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h2 class="mb-3">Examination history</h2>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-5 col-md-3">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for s in ['draft','slot_creation','booking_open','closed','completed'] %}
+      <option value="{{ s }}" {{ 'selected' if s == status }}>{{ s.replace('_',' ')|title }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th>Examination</th><th>Date</th><th>Status</th><th>Booked</th><th>Completed</th><th>Cancelled</th><th></th></tr></thead>
+  <tbody>
+  {% for e in pagination.items %}
+    <tr><td>{{ e.name }} <small class="text-muted">{{ e.course.code }}</small></td>
+      <td>{{ e.exam_date.strftime('%d %b %Y') }}</td>
+      <td><span class="badge bg-secondary">{{ e.status.replace('_',' ')|title }}</span></td>
+      <td>{{ counts.get((e.id, 'booked'), 0) }}</td>
+      <td>{{ counts.get((e.id, 'completed'), 0) }}</td>
+      <td>{{ counts.get((e.id, 'cancelled'), 0) }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.bookings_list', exam_id=e.id) }}">All bookings</a></td></tr>
+  {% else %}<tr><td colspan="7" class="text-center text-muted">No examinations.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(pagination, 'admin.history', status=status) }}
+{% endblock %}

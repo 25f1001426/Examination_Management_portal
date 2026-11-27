@@ -17,6 +17,13 @@
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav ms-auto align-items-lg-center">
         {% if current_user.is_authenticated %}
+        {% if current_user.role == 'admin' %}
+  {% for label, ep in [('Dashboard','admin.dashboard'),('Courses','admin.courses'),('Exams','admin.examinations'),
+                       ('Examiners','admin.examiners'),('Students','admin.students'),('Slots','admin.slots_list'),
+                       ('Bookings','admin.bookings_list'),('History','admin.history')] %}
+  <li class="nav-item"><a class="nav-link" href="{{ url_for(ep) }}">{{ label }}</a></li>
+  {% endfor %}
+{% endif %}
           <li class="nav-item"><span class="navbar-text me-3">
             {{ current_user.name }} <span class="badge bg-light text-primary">{{ current_user.role }}</span>
           </span></li>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_pagination.html' import pager %}
+{% block title %}Slots{% endblock %}
+{% block content %}
+<h2 class="mb-3">Examination slots</h2>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-5 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search exam, examiner or slot ID"></div>
+  <div class="col-sm-4 col-md-3">
+    <select name="exam_id" class="form-select">
+      <option value="">All examinations</option>
+      {% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if e.id == exam_id }}>{{ e.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th>ID</th><th>Examination</th><th>Examiner</th><th>Start</th><th>End</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in pagination.items %}
+    <tr><td>{{ s.id }}</td><td>{{ s.examination.name }}</td><td>{{ s.examiner.name }}</td>
+      <td>{{ s.start_time.strftime('%d %b %H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ s.booked_count }}/{{ s.capacity }}</td>
+      <td><span class="badge bg-{{ 'success' if s.status == 'open' else 'secondary' }}">{{ 'Available' if s.status == 'open' else 'Full' }}</span></td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.slot_detail', slot_id=s.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-muted">No slots found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(pagination, 'admin.slots_list', q=q, exam_id=exam_id) }}
+{% endblock %}

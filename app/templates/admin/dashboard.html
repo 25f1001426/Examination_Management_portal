@@ -6,8 +6,8 @@
   {% for label, key, endpoint in [
       ('Courses','courses','admin.courses'),
       ('Examinations','examinations','admin.examinations'),
-      ('Examiners','examiners','admin.examiners'), ('Students','students',None),
-      ('Slots','slots',None), ('Bookings','bookings',None)] %}
+      ('Examiners','examiners','admin.examiners'), ('Students','students','admin.students'),
+      ('Slots','slots','admin.slots_list'), ('Bookings','bookings','admin.bookings_list')] %}
   <div class="col-6 col-md-4 col-lg-2 mb-3">
     <div class="card text-center shadow-sm h-100"><div class="card-body">
       <div class="display-6">{{ stats[key] }}</div>

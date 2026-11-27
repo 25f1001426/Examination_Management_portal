@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_pagination.html' import pager %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h2 class="mb-3">Students</h2>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-6 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name, email or ID"></div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Registered</th><th>Bookings</th><th></th></tr></thead>
+  <tbody>
+  {% for u in pagination.items %}
+    <tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
+      <td>{{ u.created_at.strftime('%d %b %Y') if u.created_at }}</td>
+      <td>{{ u.bookings|length }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.bookings_list', q=u.email) }}">Bookings</a></td></tr>
+  {% else %}<tr><td colspan="6" class="text-center text-muted">No students found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(pagination, 'admin.students', q=q) }}
+{% endblock %}

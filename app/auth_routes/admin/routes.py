@@ -3,7 +3,8 @@ from ...extensions import db
 from ...models import (User, Course, Examination, ExaminationSlot, Booking)
 from ...services.errors import ServiceError
 from ...services.exam_status import validate_timelines
-from ...utils.role_validator import role_required, func
+from ...utils.role_validator import role_required
+from sqlalchemy import func
 from .forms import CourseForm, ExaminationForm
 from ...models import (ExaminationRubric, ExaminerProfile)
 from ...services import rubrics as rubric_service

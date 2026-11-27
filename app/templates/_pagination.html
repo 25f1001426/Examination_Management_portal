@@ -1,0 +1,10 @@
+{% macro pager(pagination, endpoint) %}
+{% if pagination.pages > 1 %}
+<nav><ul class="pagination flex-wrap">
+  {% for p in range(1, pagination.pages + 1) %}
+  <li class="page-item {{ 'active' if p == pagination.page }}">
+    <a class="page-link" href="{{ url_for(endpoint, page=p, **kwargs) }}">{{ p }}</a></li>
+  {% endfor %}
+</ul></nav>
+{% endif %}
+{% endmacro %}
