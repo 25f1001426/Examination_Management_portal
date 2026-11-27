@@ -168,7 +168,7 @@ def evaluate(booking_id):
 examiner_bp = Blueprint('examiner', __name__, url_prefix='/examiner')
 
 
-@examiner_bp.route('/dashboard')
-@role_required('examiner')
-def dashboard():
-    return render_template('examiner/dashboard.html')
+# @examiner_bp.route('/dashboard')
+# @role_required('examiner')
+# def dashboard():
+#     return render_template('examiner/dashboard.html')
