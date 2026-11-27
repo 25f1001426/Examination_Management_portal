@@ -165,7 +165,7 @@ def evaluate(booking_id):
     ev = booking.evaluation
     existing = {s.rubric_id: s.marks for s in ev.scores} if ev else {}
     return render_template('examiner/evaluate.html', booking=booking, exam=exam,existing=existing, remarks=ev.remarks if ev else '')
-examiner_bp = Blueprint('examiner', __name__, url_prefix='/examiner')
+# examiner_bp = Blueprint('examiner', __name__, url_prefix='/examiner')
 
 
 # @examiner_bp.route('/dashboard')
