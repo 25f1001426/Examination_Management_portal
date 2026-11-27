@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Booked students{% endblock %}
+{% block content %}
+<h2>{{ slot.examination.name }}</h2>
+<p class="text-muted">{{ slot.start_time.strftime('%d %b %Y %H:%M') }} to {{ slot.end_time.strftime('%H:%M') }}
+  | {{ slot.booked_count }}/{{ slot.capacity }} booked</p>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>Student</th><th>Email</th><th>Status</th><th>Marks</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr><td>{{ b.student.name }}</td><td>{{ b.student.email }}</td><td>{{ b.status|title }}</td>
+      <td>{% if b.evaluation %}{{ b.evaluation.total_obtained }}/{{ slot.examination.total_marks }}
+          {% if b.evaluation.is_published %}<span class="badge bg-success">Published</span>{% endif %}{% else %}-{% endif %}</td>
+      <td class="text-end">
+        {% if b.status != 'cancelled' and slot.examination.status == 'closed' %}
+        <a class="btn btn-sm btn-primary" href="{{ url_for('examiner.evaluate', booking_id=b.id) }}">
+          {{ 'Re-evaluate' if b.evaluation else 'Evaluate' }}</a>{% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">No students have booked this slot.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if slot.examination.status != 'closed' %}
+<div class="form-text">Evaluation opens once the admin closes the examination.</div>
+{% endif %}
+<a class="btn btn-link" href="{{ url_for('examiner.exam_detail', exam_id=slot.examination_id) }}">Back</a>
+{% endblock %}

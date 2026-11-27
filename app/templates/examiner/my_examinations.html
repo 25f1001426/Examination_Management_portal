@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}My examinations{% endblock %}
+{% block content %}
+<h2 class="mb-3">My examinations</h2>
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th>Examination</th><th>Course</th><th>Date</th><th>Status</th><th>My slots</th><th></th></tr></thead>
+  <tbody>
+  {% for e in exams %}
+    <tr><td>{{ e.name }}</td><td>{{ e.course.code }}</td><td>{{ e.exam_date.strftime('%d %b %Y %H:%M') }}</td>
+      <td><span class="badge bg-secondary">{{ e.status.replace('_',' ')|title }}</span></td>
+      <td>{{ my_counts[e.id] }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner.exam_detail', exam_id=e.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="6" class="text-center text-muted">No examinations assigned to you yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Examiner Dashboard</h2>
+<div class="row g-3">
+  {% for label, key, ep in [('Assigned exams','exams','examiner.exams'),('Slots created','slots','examiner.exams'),('Students booked','students',None),('Evaluated','evaluated',None),
+   ('Pending evaluations','pending','examiner.exams')] %}
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card text-center shadow-sm h-100"><div class="card-body">
+      <div class="display-6">{{ stats[key] }}</div><div class="text-muted">{{ label }}</div>
+      {% if ep %}<a href="{{ url_for(ep) }}" class="stretched-link"></a>{% endif %}
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% if stats.pending %}
+<div class="alert alert-warning mt-4">{{ stats.pending }} student(s) are waiting for evaluation.</div>
+{% endif %}
+{% endblock %}

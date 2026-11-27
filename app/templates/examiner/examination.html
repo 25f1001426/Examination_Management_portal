@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div><h2 class="mb-1">{{ exam.name }}</h2>
+    <div class="text-muted">{{ exam.course.code }} | {{ exam.exam_date.strftime('%d %b %Y %H:%M') }} | {{ exam.total_marks }} marks</div></div>
+  <span class="badge bg-secondary fs-6">{{ exam.status.replace('_',' ')|title }}</span>
+</div>
+
+{% if exam.status == 'slot_creation' %}
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <h5>Create a slot</h5>
+  <p class="form-text">
+    Window:
+    {{ exam.slot_creation_start.strftime('%d %b %H:%M') if exam.slot_creation_start else 'open' }} to
+    {{ exam.slot_creation_end.strftime('%d %b %H:%M') if exam.slot_creation_end else 'open' }}.
+    Slots cannot overlap your other slots.
+  </p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row">
+      <div class="col-md-4">{{ field(form.start_time) }}</div>
+      <div class="col-md-4">{{ field(form.end_time) }}</div>
+      <div class="col-md-4">{{ field(form.capacity) }}</div>
+    </div>
+    {{ form.submit(class="btn btn-primary", value="Create slot") }}
+  </form>
+</div></div>
+{% else %}
+<div class="alert alert-info">Slot creation is not open for this examination.</div>
+{% endif %}
+
+<h5>My slots</h5>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>Start</th><th>End</th><th>Booked</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slots %}
+    <tr><td>{{ s.start_time.strftime('%d %b %Y %H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ s.booked_count }}/{{ s.capacity }}</td>
+      <td>{{ 'Available' if s.status == 'open' else 'Full' }}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('examiner.slot_students', slot_id=s.id) }}">Students</a>
+        {% if exam.status in ('draft','slot_creation') and s.booked_count == 0 %}
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner.slot_edit', slot_id=s.id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('examiner.slot_delete', slot_id=s.id) }}"
+              onsubmit="return confirm('Delete this slot?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+        {% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">You have not created any slots yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if exam.status in ('closed','completed') %}
+<form method="post" action="{{ url_for('examiner.publish', exam_id=exam.id) }}"
+      onsubmit="return confirm('Publish all your evaluated results to students?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-success">Publish my results</button>
+</form>
+{% endif %}
+<a class="btn btn-link mt-2" href="{{ url_for('examiner.exams') }}">Back</a>
+{% endblock %}
