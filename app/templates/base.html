@@ -18,14 +18,19 @@
       <ul class="navbar-nav ms-auto align-items-lg-center">
         {% if current_user.is_authenticated %}
         {% if current_user.role == 'admin' %}
-  {% for label, ep in [('Dashboard','admin.dashboard'),('Courses','admin.courses'),('Exams','admin.examinations'),
-                       ('Examiners','admin.examiners'),('Students','admin.students'),('Slots','admin.slots_list'),
-                       ('Bookings','admin.bookings_list'),('History','admin.history')] %}
+  {% for label, ep in [('Dashboard','admin.dashboard'),('Courses','admin.courses'),('Exams','admin.examinations'),('Examiners','admin.examiners'),('Students','admin.students'),('Slots','admin.slots_list'),
+ ('Bookings','admin.bookings_list'),('History','admin.history')]%}
   <li class="nav-item"><a class="nav-link" href="{{ url_for(ep) }}">{{ label }}</a></li>
   {% endfor %}
 {% endif %}
 {% if current_user.role == 'examiner' %}
   {% for label, ep in [('Dashboard','examiner.dashboard'),('My exams','examiner.exams'),('Profile','examiner.profile')] %}
+  <li class="nav-item"><a class="nav-link" href="{{ url_for(ep) }}">{{ label }}</a></li>
+  {% endfor %}
+{% endif %}
+{% if current_user.role == 'student' %}
+  {% for label, ep in [('Dashboard','student.dashboard'),('Exams','student.exams'),('My bookings','student.my_bookings'), ('Schedule','student.schedule'),('History','student.history'),('Results','student.results'),
+ ('Profile','student.profile')] %}
   <li class="nav-item"><a class="nav-link" href="{{ url_for(ep) }}">{{ label }}</a></li>
   {% endfor %}
 {% endif %}
