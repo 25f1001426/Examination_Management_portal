@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Schedule{% endblock %}
+{% block content %}
+<h2 class="mb-3">My examination schedule</h2>
+{% for b in bookings %}
+<div class="card shadow-sm mb-2"><div class="card-body d-flex justify-content-between flex-wrap">
+  <div><strong>{{ b.examination.name }}</strong><div class="text-muted">{{ b.examination.course.code }} | Examiner: {{ b.slot.examiner.name }}</div></div>
+  <div class="text-end"><div>{{ b.slot.start_time.strftime('%A, %d %b %Y') }}</div>
+    <div class="text-muted">{{ b.slot.start_time.strftime('%H:%M') }} to {{ b.slot.end_time.strftime('%H:%M') }}</div></div>
+</div></div>
+{% else %}<div class="alert alert-info">No upcoming examinatons. <a href="{{ url_for('student.exams') }}">Browse examinations</a>.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Welcome, {{ current_user.name }}</h2>
+<div class="row g-3">
+  {% for label, key, ep in [('Open examinations','open_exams','student.exams'),('Upcoming','upcoming','student.schedule'),('Completed','completed','student.history'),('Cancelled','cancelled','student.history'),
+('Results','results','student.results')] %}
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card text-center shadow-sm h-100"><div class="card-body">
+      <div class="display-6">{{ stats[key] }}</div><div class="text-muted">{{ label }}</div>
+      <a href="{{ url_for(ep) }}" class="stretched-link"></a>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

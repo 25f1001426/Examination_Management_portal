@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h2 class="mb-3">Examination history</h2>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>Examination</th><th>Slot</th><th>Status</th><th>Result</th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr><td>{{ b.examination.name }}</td><td>{{ b.slot.start_time.strftime('%d %b %Y %H:%M') }}</td>
+      <td>{{ b.status|title }}</td>
+      <td>{% if b.evaluation and b.evaluation.is_published %}{{ b.evaluation.total_obtained }}/{{ b.examination.total_marks }}
+          {% elif b.status == 'completed' %}<span class="text-muted">Awaiting publication</span>{% else %}-{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="text-center text-muted">No history yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

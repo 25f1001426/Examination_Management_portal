@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<h2 class="mb-3">Available examinations</h2>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-5 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search exam or course"></div>
+  <div class="col-sm-4 col-md-3">
+    <select name="course_id" class="form-select"><option value="">All courses</option>
+      {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if c.id == course_id }}>{{ c.code }} - {{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-sm-3 col-md-2">
+    <select name="status" class="form-select"><option value="">Any status</option>
+      {% for s in ['booking_open','closed','completed'] %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s.replace('_',' ')|title }}</option>{% endfor %}
+    </select></div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+<div class="row g-3">
+  {% for e in exams %}
+  <div class="col-md-6 col-lg-4"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="d-flex justify-content-between"><h5>{{ e.name }}</h5>
+      <span class="badge bg-{{ 'success' if e.status == 'booking_open' else 'secondary' }} align-self-start">{{ e.status.replace('_',' ')|title }}</span></div>
+    <div class="text-muted mb-2">{{ e.course.code }} - {{ e.course.name }}</div>
+    <div>{{ e.exam_date.strftime('%d %b %Y %H:%M') }} | {{ e.duration_minutes }} min | {{ e.total_marks }} marks</div>
+    {% if e.booking_end %}<div class="small text-muted">Booking until {{ e.booking_end.strftime('%d %b %H:%M') }}</div>{% endif %}
+    {% if e.id in mine %}<div class="mt-2"><span class="badge bg-primary">You are booked</span></div>{% endif %}
+  </div>
+  <div class="card-footer bg-white"><a class="btn btn-sm btn-primary" href="{{ url_for('student.exam_slots', exam_id=e.id) }}">View slots</a></div></div></div>
+  {% else %}<div class="col-12 text-center text-muted">No examinations match.</div>
+  {% endfor %}
+</div>
+{% endblock %}

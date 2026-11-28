@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<h2>{{ exam.name }}</h2>
+<p class="text-muted">{{ exam.course.code }} | {{ exam.exam_date.strftime('%d %b %Y %H:%M') }} | {{ exam.status.replace('_',' ')|title }}</p>
+{% if mine %}<div class="alert alert-info">You already have a booking for this examination (slot on {{ mine.slot.start_time.strftime('%d %b %H:%M') }}).</div>{% endif %}
+{% if exam.status != 'booking_open' %}<div class="alert alert-warning">Booking is not open for this examination.</div>{% endif %}
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>Start</th><th>End</th><th>Examiner</th><th>Seats left</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slots %}
+    <tr><td>{{ s.start_time.strftime('%d %b %Y %H:%M') }}</td><td>{{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ s.examiner.name }}</td><td>{{ s.seats_left }}/{{ s.capacity }}</td>
+      <td class="text-end">
+        {% if mine and mine.slot_id == s.id %}<span class="badge bg-primary">Your slot</span>
+        {% elif exam.status == 'booking_open' and not mine and s.seats_left > 0 %}
+        <form method="post" action="{{ url_for('student.book', slot_id=s.id) }}" onsubmit="return confirm('Book this slot?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-success">Book</button></form>
+        {% elif s.seats_left <= 0 %}<span class="badge bg-secondary">Full</span>{% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">No slots yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<a class="btn btn-link" href="{{ url_for('student.exams') }}">Back</a>
+{% endblock %}

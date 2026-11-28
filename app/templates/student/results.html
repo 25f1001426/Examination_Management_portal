@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<h2 class="mb-3">My results</h2>
+{% for ev in evaluations %}
+{% set exam = ev.booking.examination %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between"><h5>{{ exam.name }}</h5>
+    <span class="fs-5">{{ ev.total_obtained }} / {{ exam.total_marks }}
+      <small class="text-muted">({{ (ev.total_obtained * 100 / exam.total_marks)|round(1) }}%)</small></span></div>
+  <table class="table table-sm mt-2">
+    {% for s in ev.scores %}<tr><td>{{ s.rubric.criterion }}</td><td class="text-end">{{ s.marks }} / {{ s.rubric.max_marks }}</td></tr>{% endfor %}
+  </table>
+  {% if ev.remarks %}<div><strong>Feedback:</strong> {{ ev.remarks }}</div>{% endif %}
+</div></div>
+{% else %}<div class="alert alert-info">No results have been published yet.</div>
+{% endfor %}
+{% endblock %}
