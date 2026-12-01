@@ -71,5 +71,6 @@ def auto_close_expired(now=None):
     for exam in expired:
         exam.status = 'closed'
         exam.booking_open = False
-    db.session.commit()
+    if expired:
+        db.session.commit()
     return len(expired)
