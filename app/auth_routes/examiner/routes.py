@@ -165,6 +165,17 @@ def evaluate(booking_id):
     ev = booking.evaluation
     existing = {s.rubric_id: s.marks for s in ev.scores} if ev else {}
     return render_template('examiner/evaluate.html', booking=booking, exam=exam,existing=existing, remarks=ev.remarks if ev else '')
+
+@examiner_bp.route('/history')
+@role_required('examiner')
+def history():
+    items = (Booking.query
+             .join(ExaminationSlot, Booking.slot_id == ExaminationSlot.id)
+             .filter(ExaminationSlot.examiner_id == current_user.id,
+                     Booking.status == 'completed')
+             .order_by(ExaminationSlot.start_time.desc()).all())
+    return render_template('examiner/history.html', bookings=items)
+
 # examiner_bp = Blueprint('examiner', __name__, url_prefix='/examiner')
 
 
