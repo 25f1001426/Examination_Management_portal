@@ -25,5 +25,13 @@ def create_app(config_class=Config):
     @app.errorhandler(404)
     def not_found(e):
         return render_template('errors/404.html'), 404
+    
+    from .services.exam_status import auto_close_expired
+    from flask_login import current_user
+
+    @app.before_request
+    def refresh_exam_statuses():
+        if request.endpoint and request.endpoint != 'static' and current_user.is_authenticated:
+            auto_close_expired()
 
     return app
