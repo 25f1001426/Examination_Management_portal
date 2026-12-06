@@ -175,11 +175,3 @@ def history():
                      Booking.status == 'completed')
              .order_by(ExaminationSlot.start_time.desc()).all())
     return render_template('examiner/history.html', bookings=items)
-
-# examiner_bp = Blueprint('examiner', __name__, url_prefix='/examiner')
-
-
-# @examiner_bp.route('/dashboard')
-# @role_required('examiner')
-# def dashboard():
-#     return render_template('examiner/dashboard.html')
