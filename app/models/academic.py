@@ -101,7 +101,7 @@ class ExaminationRubric(db.Model):
 
     __table_args__ = (db.CheckConstraint('max_marks > 0', name='ck_rubric_marks'),)
 
-@property
-def weightage(self):
-        total = self.examination.total_marks if self.examination else 0
-        return round(self.max_marks * 100 / total, 1) if total else 0
+    @property
+    def weightage(self):
+            total = self.examination.total_marks if self.examination else 0
+            return round(self.max_marks * 100 / total, 1) if total else 0
