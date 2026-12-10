@@ -1,0 +1,30 @@
+
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+
+{% block title %}Edit Slot{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Edit Examination Slot</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post">
+            {{ form.hidden_tag() }}
+
+            {{ field(form.start_time) }}
+            {{ field(form.end_time) }}
+            {{ field(form.capacity) }}
+
+            {{ form.submit(class="btn btn-primary") }}
+
+            <a href="{{ url_for(
+                'examiner.exam_detail',
+                exam_id=slot.examination_id
+            ) }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}
